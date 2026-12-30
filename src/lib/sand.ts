@@ -9,22 +9,31 @@ const VERTEX = "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0);
 const FRAGMENT = `
 precision highp float;
 uniform sampler2D light, noise;
-uniform vec2 size, scale, offset;
+uniform vec2 size, scale, offset, picture;
 uniform vec4 fade;
-uniform float grain, ground, reveal;
+uniform float grain, ground, dust, reveal;
 uniform float stops[8];
 uniform vec3 inks[8];
 
 void main() {
 	vec2 pixel = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
 	vec2 at = pixel / size;
-	float tone = texture2D(light, at * scale + offset).r;
+	vec2 spot = vec2(at.x, (at.y - picture.x) / picture.y);
+	float tone = texture2D(light, spot * scale + offset).r;
 
 	// Edges sink into the page colour (top, right, bottom, left).
-	vec4 edge = vec4(at.y, 1.0 - at.x, 1.0 - at.y, at.x);
+	vec4 edge = vec4(spot.y, 1.0 - spot.x, 1.0 - spot.y, spot.x);
 	vec4 kept = smoothstep(vec4(0.0), max(fade, 0.0001), edge);
+	tone = mix(ground, tone, kept.x * kept.y * kept.z * kept.w);
+
+	// Loose sand around the picture's middle line: next to none on the left,
+	// thinly spread over nearly the whole height on the right.
+	float spread = mix(0.05, 0.85, pow(at.x, 1.4));
+	float away = abs(at.y - picture.x - 0.5 * picture.y) / spread;
+	tone += dust * smoothstep(0.0, 1.0, at.x) * exp(-pow(away, 1.6)) * (1.0 - tone);
+
 	float sweep = smoothstep(0.0, 0.6, reveal * 1.6 - at.x);
-	tone = mix(ground, tone, kept.x * kept.y * kept.z * kept.w * sweep);
+	tone = mix(ground, tone, sweep);
 
 	float threshold = texture2D(noise, (floor(pixel / grain) + 0.5) / 128.0).r;
 	vec3 color = inks[0];
@@ -62,7 +71,7 @@ function compile(gl: WebGLRenderingContext) {
 }
 
 export async function drawSand(canvas: HTMLCanvasElement) {
-	const { light = "", noise = "", inks = "[]", ground = "0", focus = "0.5" } = canvas.dataset;
+	const { light = "", noise = "", inks = "[]", ground = "0", dust = "0", focus = "0.5" } = canvas.dataset;
 	const [lightMap, noiseMap] = await Promise.all([load(light), load(noise)]);
 	const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
 	if (!gl) return;
@@ -94,6 +103,7 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 		gl.uniform1i(at("light"), 0);
 		gl.uniform1i(at("noise"), 1);
 		gl.uniform1f(at("ground"), Number(ground));
+		gl.uniform1f(at("dust"), Number(dust));
 		gl.uniform1fv(at("stops"), padded.map(([stop], i) => (i < ramp.length ? stop : 2)));
 		gl.uniform3fv(
 			at("inks"),
@@ -115,16 +125,21 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 			canvas.height = height;
 			gl.viewport(0, 0, width, height);
 		}
-		// Fills the box from top to bottom. A narrow box shows part of the width,
+		// The picture fills the canvas, or stands in it at the height and distance
+		// from the bottom that CSS gives. A narrow box shows part of the width,
 		// placed by focus; a wide one stretches the picture.
+		const style = getComputedStyle(canvas);
+		const share = (name: string) => (parseFloat(style.getPropertyValue(name)) || 0) / canvas.clientHeight;
+		const tall = share("--picture-height") || 1;
+		gl.uniform2f(at("picture"), 1 - share("--picture-bottom") - tall, tall);
 		const image = lightMap.width / lightMap.height;
-		const box = width / height;
+		const box = width / (height * tall);
 		const scale = [Math.min(1, box / image), 1];
 		gl.uniform2f(at("size"), width, height);
 		gl.uniform2f(at("scale"), scale[0], scale[1]);
 		gl.uniform2f(at("offset"), (1 - scale[0]) * focusX, 0);
 		gl.uniform1f(at("grain"), sharp ? Math.max(1, Math.round(ratio * 0.6)) : 2);
-		const fade = getComputedStyle(canvas).getPropertyValue("--fade") || "0 0 0 0";
+		const fade = style.getPropertyValue("--fade") || "0 0 0 0";
 		gl.uniform4fv(at("fade"), fade.trim().split(/\s+/).map(Number));
 		gl.uniform1f(at("reveal"), reveal);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);

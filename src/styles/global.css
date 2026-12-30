@@ -27,14 +27,28 @@
   --color-ember: #a83a22;
 }
 
+/* Registered, so that src/lib/sand.ts reads them in pixels. */
+@property --picture-height {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --picture-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer base {
   html {
     @apply scroll-smooth bg-ground scheme-dark motion-reduce:scroll-auto data-[theme=light]:scheme-light;
   }
   body {
-    @apply flex min-h-svh flex-col overflow-x-clip font-sans text-[1.0625rem] leading-[1.65] text-ink;
+    @apply relative flex min-h-svh flex-col overflow-x-clip font-sans text-[1.0625rem] leading-[1.65] text-ink;
     --gutter: clamp(1.5rem, 8vw, 9rem);
     --measure: 44rem;
+    --tree: min(17rem, 40svh);
+    @apply lg:[--tree:min(37.5vw,54svh)];
   }
   h1, h2, h3 {
     @apply font-semibold text-balance text-bright;
@@ -76,20 +90,23 @@
     @apply text-bright;
   }
   main {
-    @apply flex-1 pt-20 lg:pt-[max(6rem,14svh)];
+    @apply flex-1 pt-20 pb-[calc(var(--tree)+2rem)] lg:pt-[max(6rem,14svh)] lg:pb-[calc(var(--tree)-0.75rem)];
   }
 
   /* The tree closes every page, with the footer line in the space under its
-     trunk. Its height follows the window, so that home always fits one screen. */
-  .scene {
-    --fade: 0.02 0 0.1 0;
-    @apply pointer-events-none mt-8 h-[min(17rem,40svh)] w-full shrink-0 lg:h-[min(37.5vw,54svh)];
+     trunk. Its height follows the window, so that home always fits one screen.
+     The canvas covers the last screenful; loose sand drifts up behind the text. */
+  [data-page="home"] main {
+    @apply lg:pb-[calc(var(--tree)-12.75rem)];
   }
-  [data-page="home"] .scene {
-    @apply lg:-mt-40;
+  .scene {
+    --fade: 0.02 0 0.14 0;
+    --picture-height: var(--tree);
+    --picture-bottom: 5.75rem;
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-svh w-full lg:[--picture-bottom:1rem];
   }
   .site-footer {
-    @apply flex flex-wrap gap-x-8 gap-y-1 pb-8 text-muted lg:-mt-11;
+    @apply flex flex-wrap gap-x-8 gap-y-1 pb-8 text-muted;
   }
   .site-footer ul {
     @apply flex flex-wrap gap-x-5;

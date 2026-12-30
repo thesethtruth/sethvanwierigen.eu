@@ -2,6 +2,8 @@ type Ramp = [tone: number, color: string][];
 interface Theme {
 	/** What the scenario tree is drawn with. */
 	inks: Ramp;
+	/** How much loose sand lies around it. */
+	dust: number;
 	/** What the portrait is drawn with, and its tone that equals the page colour. */
 	portrait: Ramp;
 	portraitGround: number;
@@ -19,12 +21,13 @@ const themes: Record<"night" | "light", Theme> = {
 		inks: [
 			[0, "#0e191d"],
 			[0.05, "#0e191d"],
-			[0.28, "#35191a"],
+			[0.34, "#35191a"],
 			[0.46, "#80281a"],
 			[0.7, "#bb401f"],
 			[0.9, "#d96c31"],
 			[1, "#eba561"],
 		],
+		dust: 0.15,
 		portrait: [
 			[0, "#0e191d"],
 			[0.03, "#0e191d"],
@@ -44,6 +47,7 @@ const themes: Record<"night" | "light", Theme> = {
 			[0.92, "#46282b"],
 			[1, "#16323a"],
 		],
+		dust: 0.17,
 		portrait: [
 			[0, "#16323a"],
 			[0.5, "#7d8f90"],
@@ -54,4 +58,4 @@ const themes: Record<"night" | "light", Theme> = {
 	},
 };
 
-export const { inks, portrait, portraitGround } = themes[theme];
+export const { inks, dust, portrait, portraitGround } = themes[theme];
