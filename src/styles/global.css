@@ -61,10 +61,10 @@
     @apply relative z-1 w-full px-(--gutter);
   }
   .site-header {
-    @apply flex flex-wrap gap-x-8 gap-y-1 pt-8 lg:pt-14;
+    @apply flex flex-wrap items-baseline gap-x-8 gap-y-1 pt-8 lg:pt-14;
   }
   .site-name {
-    @apply font-semibold text-bright no-underline;
+    @apply text-xl font-semibold tracking-[-0.01em] text-bright no-underline;
   }
   .site-nav {
     @apply flex gap-5;
@@ -79,16 +79,17 @@
     @apply flex-1 pt-20 lg:pt-[max(6rem,14svh)];
   }
 
-  /* The tree closes every page. At home there is room to let it rise beside the text. */
+  /* The tree closes every page, with the footer line in the space under its
+     trunk. Its height follows the window, so that home always fits one screen. */
   .scene {
-    --fade: 0.04 0 0.16 0;
-    @apply pointer-events-none mt-12 h-[clamp(17rem,37.5vw,60rem)] w-full shrink-0;
+    --fade: 0.02 0 0.1 0;
+    @apply pointer-events-none mt-8 h-[min(17rem,40svh)] w-full shrink-0 lg:h-[min(37.5vw,54svh)];
   }
   [data-page="home"] .scene {
-    @apply lg:-mt-[min(10vw,12rem)];
+    @apply lg:-mt-40;
   }
   .site-footer {
-    @apply flex flex-wrap gap-x-8 gap-y-1 pb-10 text-muted;
+    @apply flex flex-wrap gap-x-8 gap-y-1 pb-8 text-muted lg:-mt-11;
   }
   .site-footer ul {
     @apply flex flex-wrap gap-x-5;

@@ -62,14 +62,14 @@ function compile(gl: WebGLRenderingContext) {
 }
 
 export async function drawSand(canvas: HTMLCanvasElement) {
-	const { light = "", noise = "", inks = "[]", ground = "0", focus = "0.5 0.5" } = canvas.dataset;
+	const { light = "", noise = "", inks = "[]", ground = "0", focus = "0.5" } = canvas.dataset;
 	const [lightMap, noiseMap] = await Promise.all([load(light), load(noise)]);
 	const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
 	if (!gl) return;
 
 	const ramp: Ink[] = JSON.parse(inks);
 	const padded = Array.from({ length: 8 }, (_, i) => ramp[Math.min(i, ramp.length - 1)]);
-	const [focusX, focusY] = focus.split(" ").map(Number);
+	const focusX = Number(focus);
 	let program: WebGLProgram | null = null;
 	const at = (name: string) => program && gl.getUniformLocation(program, name);
 
@@ -115,13 +115,14 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 			canvas.height = height;
 			gl.viewport(0, 0, width, height);
 		}
-		// Same as object-fit: cover, with the focus as object-position.
+		// Fills the box from top to bottom. A narrow box shows part of the width,
+		// placed by focus; a wide one stretches the picture.
 		const image = lightMap.width / lightMap.height;
 		const box = width / height;
-		const scale = [Math.min(1, box / image), Math.min(1, image / box)];
+		const scale = [Math.min(1, box / image), 1];
 		gl.uniform2f(at("size"), width, height);
 		gl.uniform2f(at("scale"), scale[0], scale[1]);
-		gl.uniform2f(at("offset"), (1 - scale[0]) * focusX, (1 - scale[1]) * focusY);
+		gl.uniform2f(at("offset"), (1 - scale[0]) * focusX, 0);
 		gl.uniform1f(at("grain"), sharp ? Math.max(1, Math.round(ratio * 0.6)) : 2);
 		const fade = getComputedStyle(canvas).getPropertyValue("--fade") || "0 0 0 0";
 		gl.uniform4fv(at("fade"), fade.trim().split(/\s+/).map(Number));
