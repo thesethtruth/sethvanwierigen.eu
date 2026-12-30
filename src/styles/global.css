@@ -1,50 +1,58 @@
-/* Dusk. The page is the night sky; every page ends at the dunes. */
+/* Dusk. A quiet page at night; under it, one line branches into possible futures. */
 @import "tailwindcss";
 @import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
-@import "@fontsource-variable/josefin-sans";
 
 @theme {
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-display: "Josefin Sans Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
-  --color-ground: #13242c;
-  --color-inset: #0e1c23;
-  --color-line: #2c424b;
-  --color-ink: #c9d3d1;
-  --color-bright: #fbeed0;
-  --color-muted: #93a7a9;
-  --color-link: #83d8ca;
-  --color-sun: #f6bd5e;
+  --color-ground: #0e191d;
+  --color-inset: #091215;
+  --color-line: #27363b;
+  --color-ink: #c6cecb;
+  --color-bright: #e9eeec;
+  --color-muted: #87979a;
+  --color-link: #8fb5ae;
+  --color-ember: #d9683a;
+}
+
+/* The same style on white. Not in use; switch it on in src/lib/theme.ts. */
+[data-theme="light"] {
+  --color-ground: #e9eeec;
+  --color-inset: #dbe3e1;
+  --color-line: #c3cfcd;
+  --color-ink: #16323a;
+  --color-bright: #16323a;
+  --color-muted: #55696e;
+  --color-link: #1f5a58;
+  --color-ember: #a83a22;
 }
 
 @layer base {
   html {
-    @apply scroll-smooth bg-ground motion-reduce:scroll-auto;
+    @apply scroll-smooth bg-ground scheme-dark motion-reduce:scroll-auto data-[theme=light]:scheme-light;
   }
   body {
-    @apply flex min-h-svh flex-col overflow-x-clip font-sans text-lg leading-relaxed text-ink;
-    --gutter: clamp(1.5rem, 7vw, 7.5rem);
+    @apply flex min-h-svh flex-col overflow-x-clip font-sans text-[1.0625rem] leading-[1.65] text-ink;
+    --gutter: clamp(1.5rem, 8vw, 9rem);
+    --measure: 44rem;
   }
   h1, h2, h3 {
-    @apply font-display text-balance text-bright;
+    @apply font-semibold text-balance text-bright;
   }
   h1 {
-    @apply text-[clamp(3rem,6.4vw,5.5rem)] leading-none font-light tracking-[-0.02em];
-  }
-  h2 {
-    @apply text-[clamp(2rem,3.2vw,2.75rem)] leading-none font-light tracking-[-0.01em];
+    @apply text-[2rem] leading-tight tracking-[-0.02em];
   }
   h3 {
-    @apply text-xl leading-snug text-sun;
+    @apply font-normal text-ember;
   }
   a {
-    @apply text-link underline decoration-link/30 decoration-1 underline-offset-[0.25em] transition-colors hover:text-sun hover:decoration-sun;
+    @apply text-link underline decoration-link/35 decoration-1 underline-offset-[0.22em] transition-colors hover:text-ember hover:decoration-ember;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-4 outline-sun;
+    @apply outline-2 outline-offset-4 outline-ember;
   }
   ::selection {
-    @apply bg-sun text-inset;
+    @apply bg-ember text-inset;
   }
 }
 
@@ -53,185 +61,143 @@
     @apply relative z-1 w-full px-(--gutter);
   }
   .site-header {
-    @apply flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 pt-8 lg:pt-12;
+    @apply flex flex-wrap gap-x-8 gap-y-1 pt-8 lg:pt-14;
   }
   .site-name {
-    @apply font-display text-2xl text-bright no-underline;
+    @apply font-semibold text-bright no-underline;
   }
   .site-nav {
-    @apply flex gap-7;
+    @apply flex gap-5;
   }
   .site-nav a {
-    @apply text-ink no-underline hover:text-sun;
+    @apply text-muted no-underline hover:text-ember;
   }
   .site-nav a[aria-current] {
-    @apply text-sun;
+    @apply text-bright;
   }
   main {
-    @apply flex-1 pt-16 lg:pt-22;
+    @apply flex-1 pt-20 lg:pt-[max(6rem,14svh)];
   }
 
-  [data-page="home"] main {
-    @apply grid content-start gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)];
-  }
-  .intro {
-    @apply max-w-[36rem] space-y-5 text-xl;
-  }
-  .intro h1, .prose h1 {
-    @apply mb-8 -ml-[0.06em];
-  }
-  .latest {
-    @apply lg:pt-6;
-  }
-  .latest h2 {
-    @apply text-xl font-normal text-sun;
-  }
-  .latest .row {
-    @apply flex flex-row-reverse items-baseline justify-between border-b border-line py-3;
-  }
-
-  /* The scene: sky blends into the page above, shadow into the footer below. */
+  /* The tree closes every page. At home there is room to let it rise beside the text. */
   .scene {
-    @apply mt-4 h-[clamp(17rem,37vw,44rem)] w-full shrink-0;
+    --fade: 0.04 0 0.16 0;
+    @apply pointer-events-none mt-12 h-[clamp(17rem,37.5vw,60rem)] w-full shrink-0;
   }
   [data-page="home"] .scene {
-    @apply -mt-4 h-[clamp(20rem,37vw,44rem)] lg:-mt-14;
+    @apply lg:-mt-[min(10vw,12rem)];
   }
   .site-footer {
-    @apply mt-2 flex flex-wrap justify-between gap-x-10 gap-y-2 pb-8 text-base text-muted lg:-mt-10;
+    @apply flex flex-wrap gap-x-8 gap-y-1 pb-10 text-muted;
   }
   .site-footer ul {
-    @apply flex flex-wrap gap-x-6;
+    @apply flex flex-wrap gap-x-5;
   }
   .site-footer a {
-    @apply text-muted no-underline hover:text-sun;
+    @apply text-muted no-underline hover:text-ember;
   }
 
-  .prose {
-    @apply max-w-[38rem] space-y-5;
+  .intro, .prose {
+    @apply max-w-(--measure) space-y-4;
   }
   .about-top {
-    @apply grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)];
+    @apply grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,var(--measure))_minmax(0,1fr)];
   }
   .portrait {
-    @apply aspect-[1.005] w-full max-w-120 justify-self-end max-lg:order-first max-lg:-mt-6 max-lg:max-w-72 max-lg:justify-self-start;
+    @apply aspect-[1.005] w-full max-w-96 justify-self-end max-lg:order-first max-lg:-ml-6 max-lg:max-w-60 max-lg:justify-self-start;
   }
   .section {
-    @apply mt-28 scroll-mt-10;
+    @apply mt-20 scroll-mt-10;
   }
   .groups {
-    @apply mt-12 grid gap-x-16 gap-y-14 lg:grid-cols-2;
+    @apply mt-6 grid gap-x-20 gap-y-10 lg:grid-cols-2;
   }
   .rows {
-    @apply mt-4;
+    @apply mt-3 space-y-3.5;
   }
   .row {
-    @apply grid gap-x-6 py-2.5 sm:grid-cols-[6.5rem_1fr];
+    @apply flex flex-row-reverse items-baseline justify-between gap-x-6;
   }
   .row-when {
-    @apply font-display text-base leading-[1.9] text-muted;
+    @apply shrink-0 text-muted;
   }
   .row-title {
     @apply leading-snug text-bright;
   }
   a.row-title {
-    @apply text-link hover:text-sun;
+    @apply text-link hover:text-ember;
   }
   .row-meta {
-    @apply mt-0.5 text-base leading-normal text-muted;
+    @apply leading-snug text-muted;
   }
   .row-meta span {
     @apply mr-1.5;
   }
   .affiliations {
-    @apply mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-2;
+    @apply mt-4 grid gap-x-20 gap-y-4 lg:grid-cols-2;
   }
 
   .contact {
-    @apply grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)];
+    @apply grid gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,var(--measure))_minmax(0,1fr)];
   }
   .contact .prose {
     @apply lg:col-span-2;
   }
   .contact-form {
-    @apply grid content-start gap-x-8 gap-y-7 sm:grid-cols-2;
+    @apply grid content-start gap-x-8 gap-y-6 sm:grid-cols-2;
   }
   .field-wide, .form-actions {
     @apply sm:col-span-2;
   }
   .field label {
-    @apply block text-base text-muted;
+    @apply block text-muted;
   }
   .field :is(input, textarea) {
-    @apply block w-full resize-y border-b border-muted/70 bg-transparent py-2 text-bright outline-none transition-colors focus:border-sun focus:shadow-[0_1px_0_var(--color-sun)];
+    @apply block w-full resize-y border-b border-muted/70 bg-transparent py-1.5 text-bright outline-none transition-colors focus:border-ember focus:shadow-[0_1px_0_var(--color-ember)];
   }
   .form-actions {
-    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
+    @apply flex flex-wrap items-center gap-x-5 gap-y-3;
   }
   .form-actions button {
-    @apply cursor-pointer rounded-full bg-sun px-6 py-2.5 font-semibold text-inset transition-colors hover:bg-bright disabled:opacity-60;
-  }
-  .form-status {
-    @apply text-base;
-  }
-  .business h2 {
-    @apply text-xl font-normal text-sun;
+    @apply cursor-pointer rounded-full bg-ember px-5 py-2 font-semibold text-inset transition-colors hover:bg-bright disabled:opacity-60;
   }
   .details {
-    @apply mt-4;
+    @apply mt-3;
   }
   .details > div {
-    @apply grid grid-cols-[4.5rem_1fr] py-1;
+    @apply grid grid-cols-[4.5rem_1fr];
   }
   .details dt {
     @apply text-muted;
   }
   .copy {
-    @apply ml-2 cursor-pointer text-base text-muted hover:text-sun;
+    @apply ml-2 cursor-pointer text-muted hover:text-ember;
   }
 
+  .post-index, .post {
+    @apply max-w-(--measure);
+  }
   .post-index {
-    @apply mt-10 max-w-3xl;
+    @apply mt-12;
   }
-  .post {
-    @apply max-w-[42rem] lg:ml-[calc(6.5rem+1.5rem)];
-  }
-  .post-date {
-    @apply font-display text-muted;
+  .post-date, .post-description {
+    @apply text-muted;
   }
   .post-header h1 {
-    @apply mt-4;
-  }
-  .post-description {
-    @apply mt-6 text-xl text-muted;
+    @apply mt-1 mb-3;
   }
   .post-image, .post-body {
-    @apply mt-14 max-w-none;
+    @apply mt-10;
   }
-  .post-body h2 {
-    @apply mt-14 text-3xl;
-  }
-  .post-body h3 {
+  .post-body :is(h2, h3) {
     @apply mt-10;
   }
   .post-body blockquote {
-    @apply my-10 font-display text-[1.75rem] leading-snug font-light text-bright;
+    @apply my-8 pl-6 text-muted;
   }
   .post-body pre {
-    @apply rounded-sm p-5 text-base;
+    @apply overflow-x-auto rounded-sm p-4 text-[0.95rem];
     background-color: var(--color-inset) !important;
-  }
-  .skip-link {
-    @apply sr-only focus:not-sr-only focus:fixed focus:z-20 focus:m-3 focus:bg-ink focus:px-4 focus:py-2 focus:text-ground;
-  }
-  .field-trap {
-    @apply sr-only;
-  }
-  .scene, .portrait {
-    @apply block bg-ground;
-  }
-  .post-body pre {
-    @apply overflow-x-auto;
   }
   .post-body table {
     @apply w-full border-collapse text-left;
@@ -247,5 +213,14 @@
   }
   .post-body :not(pre) > code {
     @apply rounded-xs bg-inset px-1.5 py-0.5 text-[0.88em];
+  }
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:z-20 focus:m-3 focus:bg-bright focus:px-4 focus:py-2 focus:text-ground;
+  }
+  .field-trap {
+    @apply sr-only;
+  }
+  .scene, .portrait {
+    @apply block bg-ground;
   }
 }

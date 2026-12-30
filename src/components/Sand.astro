@@ -1,10 +1,10 @@
 ---
 // A picture made of sand. Takes a small grayscale light map and draws it with
-// the inks from src/lib/inks.ts, at the resolution of the screen. Set --fade in
+// the inks from src/lib/theme.ts, at the resolution of the screen. Set --fade in
 // CSS (top right bottom left, 0 to 1) to let edges sink into the page.
 import type { ImageMetadata } from "astro";
 import noise from "../assets/sand/noise.png?url";
-import { inks as defaultInks, ground as defaultGround } from "../lib/inks";
+import { inks as defaultInks } from "../lib/theme";
 
 interface Props {
 	light: ImageMetadata;
@@ -20,7 +20,7 @@ interface Props {
 	reveal?: boolean;
 	[key: `transition:${string}`]: unknown;
 }
-const { light, class: className, label, inks = defaultInks, ground = defaultGround, focus, reveal, ...rest } = Astro.props;
+const { light, class: className, label, inks = defaultInks, ground = 0, focus, reveal, ...rest } = Astro.props;
 ---
 
 <canvas

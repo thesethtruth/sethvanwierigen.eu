@@ -1,17 +1,13 @@
 ---
-import type { ImageMetadata } from "astro";
 import { ClientRouter } from "astro:transitions";
 import textFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
-import displayFont from "@fontsource-variable/josefin-sans/files/josefin-sans-latin-wght-normal.woff2?url";
-import about from "../assets/sand/about.webp";
-import blog from "../assets/sand/blog.webp";
-import contact from "../assets/sand/contact.webp";
-import home from "../assets/sand/home.webp";
+import futures from "../assets/sand/futures.webp";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Sand from "../components/Sand.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import { theme } from "../lib/theme";
 import "../styles/global.css";
 
 interface Props {
@@ -21,22 +17,13 @@ interface Props {
 	noindex?: boolean;
 }
 const { page, title, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
-
-// Every page looks out over its own part of the desert.
-const views: Record<string, { light: ImageMetadata; focus: string }> = {
-	home: { light: home, focus: "0.28 0" },
-	about: { light: about, focus: "0.45 0" },
-	contact: { light: contact, focus: "0.1 0" },
-};
-const view = views[page] ?? { light: blog, focus: "0.1 0" };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme}>
 	<head>
 		<BaseHead title={title ? `${title} | ${SITE_TITLE}` : SITE_TITLE} description={description} />
 		<link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
 		{noindex && <meta name="robots" content="noindex" />}
 		<ClientRouter />
 	</head>
@@ -44,7 +31,7 @@ const view = views[page] ?? { light: blog, focus: "0.1 0" };
 		<a class="skip-link" href="#main">Skip to content</a>
 		<Header />
 		<main id="main"><slot /></main>
-		<Sand light={view.light} focus={view.focus} class="scene" reveal />
+		<Sand light={futures} focus="0.16 0.5" class="scene" reveal transition:persist="scene" />
 		<Footer />
 	</body>
 </html>

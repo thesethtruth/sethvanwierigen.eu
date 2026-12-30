@@ -1,9 +1,13 @@
 ---
-import face from "../assets/sand/face.webp";
+import faceNight from "../assets/sand/face.webp";
+import faceLight from "../assets/sand/face-light.webp";
 import ProjectList from "../components/ProjectList.astro";
 import Sand from "../components/Sand.astro";
 import { affiliations } from "../data/profile";
 import Base from "../layouts/Base.astro";
+import { portrait, portraitGround, theme } from "../lib/theme";
+
+const face = theme === "light" ? faceLight : faceNight;
 ---
 
 <Base page="about" title="About" description="Developer, product owner and kwartiermaker for digital and AI transformation, and energy modeller. Projects, roles and affiliations.">
@@ -34,7 +38,7 @@ import Base from "../layouts/Base.astro";
 				<a href="/contact/">get in touch</a>.
 			</p>
 		</div>
-		<Sand light={face} class="portrait" label="Portrait of Seth van Wieringen" />
+		<Sand light={face} inks={portrait} ground={portraitGround} class="portrait" label="Portrait of Seth van Wieringen" />
 	</div>
 
 	<ProjectList />

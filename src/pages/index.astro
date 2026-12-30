@@ -1,9 +1,5 @@
 ---
-import PostList from "../components/PostList.astro";
 import Base from "../layouts/Base.astro";
-import { getPosts } from "../lib/posts";
-
-const posts = (await getPosts()).slice(0, 5);
 ---
 
 <Base page="home">
@@ -19,11 +15,4 @@ const posts = (await getPosts()).slice(0, 5);
 			or <a href="/contact/">get in touch</a>.
 		</p>
 	</div>
-
-	{posts.length > 0 && (
-		<section class="latest">
-			<h2>Latest posts</h2>
-			<PostList posts={posts} compact />
-		</section>
-	)}
 </Base>

@@ -4,10 +4,8 @@ import FormattedDate from "./FormattedDate.astro";
 
 interface Props {
 	posts: CollectionEntry<"blog">[];
-	/** Titles and dates only. */
-	compact?: boolean;
 }
-const { posts, compact = false } = Astro.props;
+const { posts } = Astro.props;
 ---
 
 <ul class="rows">
@@ -16,7 +14,7 @@ const { posts, compact = false } = Astro.props;
 			<span class="row-when"><FormattedDate date={data.pubDate} /></span>
 			<div>
 				<a class="row-title" href={`/blog/${id}/`}>{data.title}</a>
-				{!compact && <p class="row-meta">{data.description}</p>}
+				<p class="row-meta">{data.description}</p>
 			</div>
 		</li>
 	))}
