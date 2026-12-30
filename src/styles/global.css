@@ -1,213 +1,234 @@
-/* Variant "dusk": petrol night, Josefin headings, stippled dunes under every page. */
+/* Dusk. The page is the night sky; every page ends at the dunes. */
 @import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
 @import "@fontsource-variable/josefin-sans";
 
-@font-face {
-  font-family: "Atkinson";
-  src: url("/fonts/atkinson-regular.woff") format("woff");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Atkinson";
-  src: url("/fonts/atkinson-bold.woff") format("woff");
-  font-weight: 700;
-  font-display: swap;
-}
-
 @theme {
-  --font-sans: "Atkinson", system-ui, sans-serif;
-  --font-display: "Josefin Sans Variable", "Atkinson", sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-display: "Josefin Sans Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
   --color-ground: #13242c;
-  --color-inset: #0d1b22;
-  --color-line: #2b424b;
-  --color-ink: #d3dcd9;
-  --color-bright: #f5ead2;
-  --color-muted: #9aaeb0;
-  --color-link: #7dd6c7;
-  --color-sun: #f7c65b;
-  --color-ember: #ef8240;
-  --color-rust: #d94a32;
+  --color-inset: #0e1c23;
+  --color-line: #2c424b;
+  --color-ink: #c9d3d1;
+  --color-bright: #fbeed0;
+  --color-muted: #93a7a9;
+  --color-link: #83d8ca;
+  --color-sun: #f6bd5e;
 }
 
 @layer base {
   html {
-    @apply scroll-smooth motion-reduce:scroll-auto;
+    @apply scroll-smooth bg-ground motion-reduce:scroll-auto;
   }
   body {
-    @apply flex min-h-svh flex-col bg-ground font-sans text-lg leading-relaxed text-ink;
-    background-image: url("../assets/grain.png");
-    background-size: 180px;
+    @apply flex min-h-svh flex-col overflow-x-clip font-sans text-lg leading-relaxed text-ink;
+    --gutter: clamp(1.5rem, 7vw, 7.5rem);
   }
   h1, h2, h3 {
-    @apply font-display text-bright text-balance;
+    @apply font-display text-balance text-bright;
   }
   h1 {
-    @apply text-5xl leading-tight font-light;
+    @apply text-[clamp(3rem,6.4vw,5.5rem)] leading-none font-light tracking-[-0.02em];
   }
   h2 {
-    @apply text-3xl leading-tight font-light;
+    @apply text-[clamp(2rem,3.2vw,2.75rem)] leading-none font-light tracking-[-0.01em];
   }
   h3 {
-    @apply text-xl leading-snug font-medium;
+    @apply text-xl leading-snug text-sun;
   }
   a {
-    @apply text-link underline decoration-link/35 underline-offset-4 transition-colors hover:text-sun hover:decoration-sun;
+    @apply text-link underline decoration-link/30 decoration-1 underline-offset-[0.25em] transition-colors hover:text-sun hover:decoration-sun;
   }
   :focus-visible {
     @apply outline-2 outline-offset-4 outline-sun;
   }
   ::selection {
-    @apply bg-ember text-inset;
+    @apply bg-sun text-inset;
   }
 }
 
 @layer components {
+  .site-header, main, .site-footer {
+    @apply relative z-1 w-full px-(--gutter);
+  }
   .site-header {
-    @apply mx-auto flex w-full max-w-3xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-6 pt-10 sm:pt-14;
+    @apply flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 pt-8 lg:pt-12;
   }
   .site-name {
     @apply font-display text-2xl text-bright no-underline;
   }
   .site-nav {
-    @apply flex gap-6;
+    @apply flex gap-7;
   }
   .site-nav a {
-    @apply border-b-2 border-transparent pb-0.5 text-ink no-underline hover:text-sun;
+    @apply text-ink no-underline hover:text-sun;
   }
   .site-nav a[aria-current] {
-    @apply text-bright;
-    border-image: linear-gradient(90deg, var(--color-sun), var(--color-ember), var(--color-rust)) 1;
+    @apply text-sun;
   }
   main {
-    @apply mx-auto w-full max-w-3xl flex-1 px-6 pt-16 sm:pt-24;
+    @apply flex-1 pt-16 lg:pt-22;
   }
-  .prose {
-    @apply max-w-[62ch] space-y-5 text-pretty;
+
+  [data-page="home"] main {
+    @apply grid content-start gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)];
   }
   .intro {
-    @apply flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12;
+    @apply max-w-[36rem] space-y-5 text-xl;
+  }
+  .intro h1, .prose h1 {
+    @apply mb-8 -ml-[0.06em];
+  }
+  .latest {
+    @apply lg:pt-6;
+  }
+  .latest h2 {
+    @apply text-xl font-normal text-sun;
+  }
+  .latest .row {
+    @apply flex flex-row-reverse items-baseline justify-between border-b border-line py-3;
+  }
+
+  /* The scene: sky blends into the page above, shadow into the footer below. */
+  .scene {
+    @apply mt-4 h-[clamp(17rem,37vw,44rem)] w-full shrink-0;
+  }
+  [data-page="home"] .scene {
+    @apply -mt-4 h-[clamp(20rem,37vw,44rem)] lg:-mt-14;
+  }
+  .site-footer {
+    @apply mt-2 flex flex-wrap justify-between gap-x-10 gap-y-2 pb-8 text-base text-muted lg:-mt-10;
+  }
+  .site-footer ul {
+    @apply flex flex-wrap gap-x-6;
+  }
+  .site-footer a {
+    @apply text-muted no-underline hover:text-sun;
+  }
+
+  .prose {
+    @apply max-w-[38rem] space-y-5;
+  }
+  .about-top {
+    @apply grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)];
   }
   .portrait {
-    @apply relative w-32 shrink-0 sm:mt-2 sm:w-40;
-  }
-  .portrait::before {
-    content: "";
-    @apply absolute inset-0 -translate-x-1.5 -translate-y-1 rounded-full bg-link/70;
-  }
-  .portrait img {
-    @apply relative aspect-square rounded-full object-cover;
+    @apply aspect-[1.005] w-full max-w-120 justify-self-end max-lg:order-first max-lg:-mt-6 max-lg:max-w-72 max-lg:justify-self-start;
   }
   .section {
-    @apply mt-20 scroll-mt-8;
+    @apply mt-28 scroll-mt-10;
   }
-  .group {
-    @apply mt-10;
+  .groups {
+    @apply mt-12 grid gap-x-16 gap-y-14 lg:grid-cols-2;
   }
   .rows {
-    @apply mt-5 space-y-5;
+    @apply mt-4;
   }
   .row {
-    @apply grid gap-x-6 sm:grid-cols-[8.5rem_1fr];
+    @apply grid gap-x-6 py-2.5 sm:grid-cols-[6.5rem_1fr];
   }
   .row-when {
-    @apply text-base leading-[1.8] text-muted tabular-nums;
+    @apply font-display text-base leading-[1.9] text-muted;
   }
   .row-title {
-    @apply text-bright;
+    @apply leading-snug text-bright;
   }
   a.row-title {
     @apply text-link hover:text-sun;
   }
   .row-meta {
-    @apply text-base text-muted;
+    @apply mt-0.5 text-base leading-normal text-muted;
   }
-  .row-role {
+  .row-meta span {
     @apply mr-1.5;
   }
   .affiliations {
-    @apply mt-6 space-y-5;
+    @apply mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-2;
+  }
+
+  .contact {
+    @apply grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)];
+  }
+  .contact .prose {
+    @apply lg:col-span-2;
   }
   .contact-form {
-    @apply mt-10 grid max-w-[62ch] gap-6 sm:grid-cols-2;
+    @apply grid content-start gap-x-8 gap-y-7 sm:grid-cols-2;
   }
   .field-wide, .form-actions {
     @apply sm:col-span-2;
   }
   .field label {
-    @apply mb-1.5 block text-base text-muted;
+    @apply block text-base text-muted;
   }
   .field :is(input, textarea) {
-    @apply block w-full rounded-sm border border-muted/60 bg-inset px-3 py-2.5 text-ink outline-none focus:border-sun;
+    @apply block w-full resize-y border-b border-muted/70 bg-transparent py-2 text-bright outline-none transition-colors focus:border-sun focus:shadow-[0_1px_0_var(--color-sun)];
   }
   .form-actions {
     @apply flex flex-wrap items-center gap-x-6 gap-y-3;
   }
   .form-actions button {
-    @apply cursor-pointer rounded-sm px-5 py-2.5 font-bold text-inset transition hover:brightness-110 disabled:opacity-60;
-    background: url("../assets/grain.png") 0 0 / 180px, linear-gradient(90deg, var(--color-sun), var(--color-ember));
+    @apply cursor-pointer rounded-full bg-sun px-6 py-2.5 font-semibold text-inset transition-colors hover:bg-bright disabled:opacity-60;
   }
   .form-status {
-    @apply text-base text-ink;
+    @apply text-base;
+  }
+  .business h2 {
+    @apply text-xl font-normal text-sun;
   }
   .details {
-    @apply mt-6 space-y-2;
+    @apply mt-4;
   }
   .details > div {
-    @apply grid grid-cols-[5rem_1fr];
+    @apply grid grid-cols-[4.5rem_1fr] py-1;
   }
   .details dt {
     @apply text-muted;
   }
   .copy {
-    @apply ml-3 cursor-pointer text-base text-muted hover:text-sun;
+    @apply ml-2 cursor-pointer text-base text-muted hover:text-sun;
+  }
+
+  .post-index {
+    @apply mt-10 max-w-3xl;
+  }
+  .post {
+    @apply max-w-[42rem] lg:ml-[calc(6.5rem+1.5rem)];
   }
   .post-date {
-    @apply text-base text-muted;
+    @apply font-display text-muted;
   }
   .post-header h1 {
-    @apply mt-3;
+    @apply mt-4;
   }
   .post-description {
-    @apply mt-4 max-w-[52ch] text-xl text-muted;
+    @apply mt-6 text-xl text-muted;
   }
-  .post-image {
+  .post-image, .post-body {
+    @apply mt-14 max-w-none;
+  }
+  .post-body h2 {
+    @apply mt-14 text-3xl;
+  }
+  .post-body h3 {
     @apply mt-10;
   }
-  .post-body {
-    @apply mt-12;
-  }
-  .post-body :is(h2, h3) {
-    @apply mt-12;
-  }
   .post-body blockquote {
-    @apply font-display text-2xl leading-snug font-light text-bright;
+    @apply my-10 font-display text-[1.75rem] leading-snug font-light text-bright;
   }
   .post-body pre {
     @apply rounded-sm p-5 text-base;
     background-color: var(--color-inset) !important;
   }
-  .site-footer {
-    @apply mx-auto mt-24 flex w-full max-w-3xl flex-wrap justify-between gap-x-8 gap-y-2 px-6 text-base text-muted;
-  }
-  .site-footer ul {
-    @apply flex flex-wrap gap-x-5;
-  }
-  .site-footer a {
-    @apply text-muted hover:text-sun;
-  }
-  .sand {
-    @apply mt-6 block h-44 w-full sm:h-52;
-  }
-  [data-page="home"] .sand {
-    @apply h-56 sm:h-72;
-  }
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:bg-ink focus:px-3 focus:py-2 focus:text-ground;
+    @apply sr-only focus:not-sr-only focus:fixed focus:z-20 focus:m-3 focus:bg-ink focus:px-4 focus:py-2 focus:text-ground;
   }
   .field-trap {
     @apply sr-only;
+  }
+  .scene, .portrait {
+    @apply block bg-ground;
   }
   .post-body pre {
     @apply overflow-x-auto;
@@ -219,12 +240,12 @@
     @apply border-b border-line py-2 pr-4;
   }
   .post-body ul {
-    @apply list-disc pl-5;
+    @apply list-disc space-y-1 pl-5;
   }
   .post-body ol {
-    @apply list-decimal pl-5;
+    @apply list-decimal space-y-1 pl-5;
   }
   .post-body :not(pre) > code {
-    @apply bg-inset px-1.5 py-0.5 text-[0.9em];
+    @apply rounded-xs bg-inset px-1.5 py-0.5 text-[0.88em];
   }
 }

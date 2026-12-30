@@ -5,13 +5,15 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base page="contact" title="Contact" description="Send Seth van Wieringen a message, or find his business details.">
-	<div class="prose">
-		<h1>Contact</h1>
-		<p>For work, a question about a model, or a reaction to something I wrote.</p>
+	<div class="contact">
+		<div class="prose">
+			<h1>Contact</h1>
+			<p>For work, a question about a model, or a reaction to something I wrote.</p>
+		</div>
+		<ContactForm />
+		<section class="business">
+			<h2>Details</h2>
+			<ContactDetails />
+		</section>
 	</div>
-	<ContactForm />
-	<section class="section">
-		<h2>Details</h2>
-		<ContactDetails />
-	</section>
 </Base>

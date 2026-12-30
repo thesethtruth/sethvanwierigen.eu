@@ -2,27 +2,29 @@
 import { projectGroups } from "../data/profile";
 ---
 
-<section id="projects" class="section">
+<section id="projects" class="section projects">
 	<h2>Projects</h2>
-	{projectGroups.map((group) => (
-		<div class="group" id={group.id}>
-			<h3>{group.title}</h3>
-			<ul class="rows">
-				{group.projects.map((project) => (
-					<li class="row">
-						<span class="row-when">{project.period}</span>
-						<div>
-							<p class="row-title">{project.title}</p>
-							<p class="row-meta">
-								<span class="row-role">{project.role}, {project.company}{project.client && ` for ${project.client}`}</span>
-								{project.links?.map((link) => (
-									<a href={link.href} aria-label={`${link.label}: ${project.title}`}>{link.label}</a>
-								))}
-							</p>
-						</div>
-					</li>
-				))}
-			</ul>
-		</div>
-	))}
+	<div class="groups">
+		{projectGroups.map((group) => (
+			<div id={group.id}>
+				<h3>{group.title}</h3>
+				<ul class="rows">
+					{group.projects.map((project) => (
+						<li class="row">
+							<span class="row-when">{project.period}</span>
+							<div>
+								<p class="row-title">{project.title}</p>
+								<p class="row-meta">
+									<span>{project.role}, {project.company}{project.client && ` for ${project.client}`}</span>
+									{project.links?.map((link) => (
+										<a href={link.href} aria-label={`${link.label}: ${project.title}`}>{link.label}</a>
+									))}
+								</p>
+							</div>
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+	</div>
 </section>

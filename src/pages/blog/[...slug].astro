@@ -26,7 +26,7 @@ const intro =
 
 {post && Content ? (
 	<Base page="post" title={post.data.title} description={post.data.description}>
-		<article>
+		<article class="post">
 			<header class="post-header">
 				<p class="post-date">
 					<FormattedDate date={post.data.pubDate} />
@@ -47,6 +47,6 @@ const intro =
 			<h1>Blog</h1>
 			<p>{intro}</p>
 		</div>
-		<section class="section"><PostList posts={posts} /></section>
+		<section class="post-index"><PostList posts={posts} /></section>
 	</Base>
 )}

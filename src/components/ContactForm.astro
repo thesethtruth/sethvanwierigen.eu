@@ -9,6 +9,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || "";
 
 <form
 	class="contact-form"
+	data-astro-reload
 	method="post"
 	action={endpoint || `mailto:${email}`}
 	enctype={endpoint ? undefined : "text/plain"}
@@ -40,12 +41,12 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || "";
 </form>
 
 <script>
-	const form = document.querySelector<HTMLFormElement>(".contact-form");
-	const status = form?.querySelector<HTMLElement>(".form-status");
-	const button = form?.querySelector("button");
-
-	form?.addEventListener("submit", async (event) => {
+	document.addEventListener("submit", async (event) => {
+		const form = event.target;
+		if (!(form instanceof HTMLFormElement) || !form.matches(".contact-form")) return;
 		event.preventDefault();
+		const status = form.querySelector<HTMLElement>(".form-status");
+		const button = form.querySelector("button");
 		if (!status || !button) return;
 		const data = new FormData(form);
 		const { endpoint, email } = form.dataset;
