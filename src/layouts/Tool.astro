@@ -1,0 +1,32 @@
+---
+// Standalone client tools. They keep their own dark stylesheet so that changes
+// to the site design never affect them.
+import BaseHead from "../components/BaseHead.astro";
+import { SITE_TITLE } from "../consts";
+import "../styles/tool.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${title} | ${SITE_TITLE}`} description={description} />
+		<slot name="head" />
+	</head>
+	<body class="bg-slate-900 text-slate-200 flex flex-col min-h-screen">
+		<header class="px-12 py-10 bg-slate-900/50 absolute w-full top-0 left-0 z-50">
+			<a href="/" class="text-4xl text-slate-50/90 font-josefin tracking-wide">
+				Seth <span class="hidden md:inline">van Wieringen</span>
+			</a>
+		</header>
+		<main class="flex-1"><slot /></main>
+		<footer class="w-full px-4 py-6 text-center text-slate-500">
+			&copy; {new Date().getFullYear()} {SITE_TITLE}
+		</footer>
+	</body>
+</html>

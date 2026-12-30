@@ -1,7 +1,11 @@
 ---
-const today = new Date();
+import { email, profiles } from "../data/profile";
 ---
 
-<footer class="w-full px-4 py-6 text-center text-slate-500">
-	&copy; {today.getFullYear()} Seth van Wieringen
+<footer class="site-footer">
+	<p>&copy; {new Date().getFullYear()} Seth van Wieringen</p>
+	<ul>
+		<li><a href={`mailto:${email}`}>Email</a></li>
+		{profiles.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+	</ul>
 </footer>

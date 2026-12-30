@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from "astro:content";
+import FormattedDate from "./FormattedDate.astro";
+
+interface Props {
+	posts: CollectionEntry<"blog">[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="rows">
+	{posts.map(({ id, data }) => (
+		<li class="row">
+			<span class="row-when"><FormattedDate date={data.pubDate} /></span>
+			<div>
+				<a class="row-title" href={`/blog/${id}/`}>{data.title}</a>
+				<p class="row-meta">{data.description}</p>
+			</div>
+		</li>
+	))}
+</ul>

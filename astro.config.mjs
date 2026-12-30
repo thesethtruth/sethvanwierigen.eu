@@ -10,7 +10,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://sethvanwieringen.eu',
+  redirects: {
+    '/projects': '/about/#projects',
+  },
   integrations: [mdx(), sitemap(), svelte()],
 
   vite: {

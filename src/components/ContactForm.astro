@@ -1,0 +1,80 @@
+---
+import { email } from "../data/profile";
+
+// Set PUBLIC_CONTACT_ENDPOINT at build time to post the form somewhere (any
+// service that accepts form data and answers 2xx). Without it, the form opens
+// the visitor's own mail app with the message filled in.
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || "";
+---
+
+<form
+	class="contact-form"
+	method="post"
+	action={endpoint || `mailto:${email}`}
+	enctype={endpoint ? undefined : "text/plain"}
+	data-endpoint={endpoint}
+	data-email={email}
+>
+	<div class="field">
+		<label for="name">Name</label>
+		<input id="name" name="name" type="text" autocomplete="name" required />
+	</div>
+	<div class="field">
+		<label for="email">Email</label>
+		<input id="email" name="email" type="email" autocomplete="email" required />
+	</div>
+	<div class="field field-wide">
+		<label for="message">Message</label>
+		<textarea id="message" name="message" rows="6" required></textarea>
+	</div>
+	{endpoint && (
+		<div class="field-trap" aria-hidden="true">
+			<label for="website">Leave this empty</label>
+			<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+		</div>
+	)}
+	<div class="form-actions">
+		<button type="submit">{endpoint ? "Send message" : "Open in mail app"}</button>
+		<p class="form-status" role="status"></p>
+	</div>
+</form>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>(".contact-form");
+	const status = form?.querySelector<HTMLElement>(".form-status");
+	const button = form?.querySelector("button");
+
+	form?.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (!status || !button) return;
+		const data = new FormData(form);
+		const { endpoint, email } = form.dataset;
+
+		if (!endpoint) {
+			const subject = `Message from ${data.get("name")}`;
+			const body = `${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`;
+			window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+			status.textContent = `Your mail app should open with the message filled in. If it doesn't, write to ${email}.`;
+			return;
+		}
+
+		if (data.get("website")) return;
+		data.delete("website");
+		button.disabled = true;
+		status.textContent = "Sending…";
+		try {
+			const response = await fetch(endpoint, {
+				method: "POST",
+				body: data,
+				headers: { Accept: "application/json" },
+			});
+			if (!response.ok) throw new Error(String(response.status));
+			form.reset();
+			status.textContent = "Message sent.";
+		} catch {
+			status.textContent = `Your message wasn't sent. Try again, or write to ${email}.`;
+		} finally {
+			button.disabled = false;
+		}
+	});
+</script>

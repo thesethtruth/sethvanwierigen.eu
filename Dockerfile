@@ -3,6 +3,9 @@ WORKDIR /app
 COPY bun.lock package.json ./
 RUN bun install --frozen-lockfile
 COPY . .
+# Optional: where the contact form posts to. Empty means "open the mail app".
+ARG PUBLIC_CONTACT_ENDPOINT=""
+ENV PUBLIC_CONTACT_ENDPOINT=$PUBLIC_CONTACT_ENDPOINT
 RUN bun run build
 
 FROM nginx:alpine AS runtime

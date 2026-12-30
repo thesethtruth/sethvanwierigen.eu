@@ -1,5 +1,8 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        PUBLIC_CONTACT_ENDPOINT: ${PUBLIC_CONTACT_ENDPOINT:-}
     ports:
       - "8082:8082"

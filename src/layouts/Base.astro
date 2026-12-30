@@ -1,0 +1,31 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Sand from "../components/Sand.astro";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+import "../styles/global.css";
+
+interface Props {
+	page: string;
+	title?: string;
+	description?: string;
+	noindex?: boolean;
+}
+const { page, title, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title ? `${title} | ${SITE_TITLE}` : SITE_TITLE} description={description} />
+		{noindex && <meta name="robots" content="noindex" />}
+	</head>
+	<body data-page={page}>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<Header />
+		<main id="main"><slot /></main>
+		<Footer />
+		<Sand />
+	</body>
+</html>

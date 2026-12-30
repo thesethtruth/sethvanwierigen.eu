@@ -1,21 +1,51 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
-import AboutContent from "../components/About/AboutContent.astro";
-import { SITE_TITLE } from "../consts";
-import "../styles/global.css";
+import ProjectList from "../components/ProjectList.astro";
+import { affiliations } from "../data/profile";
+import Base from "../layouts/Base.astro";
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead title={`About | ${SITE_TITLE}`} description="Energy systems modeller, physics teacher by qualification, coach by nature. Education, experience, research, and skills." />
-	</head>
-	<body class="bg-slate-900 text-slate-200 flex flex-col min-h-screen">
-		<Header currentPath={Astro.url.pathname} />
-		<main class="flex-1">
-			<AboutContent />
-		</main>
-		<Footer />
-	</body>
-</html>
+<Base page="about" title="About" description="Developer, product owner and kwartiermaker for digital and AI transformation, and energy modeller. Projects, roles and affiliations.">
+	<div class="prose">
+		<h1>About</h1>
+		<p>
+			I'm an all-round developer, product owner and <i lang="nl">kwartiermaker</i>.
+			That last one is Dutch for the person who goes ahead to set things up
+			before everyone else arrives. For me that has meant starting an AI
+			programme, leading the development team that came out of it, and
+			building software along the way.
+		</p>
+		<p>
+			My other field is energy. I build optimisation models that help decide
+			what to invest in while costs, policy and technology are still
+			changing. Ministries and provinces have used that work for studies on
+			nuclear energy, the 2035 electricity system and regional
+			infrastructure.
+		</p>
+		<p>
+			I like open source, shared data and models that people can question.
+			Outside work I ride bikes, cook, bake sourdough, and I'm a dad and
+			husband.
+		</p>
+		<p>
+			I work independently. If you have something in mind,
+			<a href="/contact/">get in touch</a>.
+		</p>
+	</div>
+
+	<ProjectList />
+
+	<section id="affiliations" class="section">
+		<h2>Affiliations</h2>
+		<ul class="affiliations">
+			{affiliations.map((item) => (
+				<li>
+					<p class="row-title">{item.role}, <a href={item.href}>{item.organization}</a></p>
+					<p class="row-meta">
+						<span class="row-role">{item.description}</span>
+						{item.extra && <a href={item.extra.href}>{item.extra.label}</a>}
+					</p>
+				</li>
+			))}
+		</ul>
+	</section>
+</Base>
