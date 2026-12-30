@@ -7,7 +7,7 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Sand from "../components/Sand.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { dust, theme } from "../lib/theme";
+import { dust, haze, theme } from "../lib/theme";
 import "../styles/global.css";
 
 interface Props {
@@ -31,7 +31,7 @@ const { page, title, description = SITE_DESCRIPTION, noindex = false } = Astro.p
 		<a class="skip-link" href="#main">Skip to content</a>
 		<Header />
 		<main id="main"><slot /></main>
-		<Sand light={futures} focus="0.16" dust={dust} class="scene" reveal transition:persist="scene" />
+		<Sand light={futures} focus="0.16" dust={dust} haze={haze} class="scene" reveal transition:persist="scene" />
 		<Footer />
 	</body>
 </html>

@@ -11,9 +11,9 @@ precision highp float;
 uniform sampler2D light, noise;
 uniform vec2 size, scale, offset, picture;
 uniform vec4 fade;
-uniform float grain, ground, dust, reveal;
+uniform float grain, ground, dust, haze, reveal;
 uniform float stops[8];
-uniform vec3 inks[8];
+uniform vec3 inks[8], hazeInk;
 
 void main() {
 	vec2 pixel = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
@@ -28,14 +28,16 @@ void main() {
 
 	// Loose sand around the picture's middle line: next to none on the left,
 	// thinly spread over nearly the whole height on the right.
-	float spread = mix(0.05, 0.85, pow(at.x, 1.4));
-	float away = abs(at.y - picture.x - 0.5 * picture.y) / spread;
-	tone += dust * smoothstep(0.0, 1.0, at.x) * exp(-pow(away, 1.6)) * (1.0 - tone);
+	float away = abs(at.y - picture.x - 0.5 * picture.y);
+	float top = smoothstep(0.0, 0.34, at.y); // no edge where the canvas starts
+	float near = exp(-pow(away / mix(0.05, 0.85, pow(at.x, 1.4)), 1.6));
+	tone += dust * top * smoothstep(0.0, 1.0, at.x) * near * (1.0 - tone);
 
 	float sweep = smoothstep(0.0, 0.6, reveal * 1.6 - at.x);
 	tone = mix(ground, tone, sweep);
 
-	float threshold = texture2D(noise, (floor(pixel / grain) + 0.5) / 128.0).r;
+	vec2 cell = floor(pixel / grain);
+	float threshold = texture2D(noise, (cell + 0.5) / 128.0).r;
 	vec3 color = inks[0];
 	for (int i = 0; i < 7; i++) {
 		if (tone >= stops[i] && stops[i + 1] > stops[i]) {
@@ -43,6 +45,12 @@ void main() {
 			color = mixed > threshold ? inks[i + 1] : inks[i];
 		}
 	}
+
+	// A second, thinner layer in its own ink reaches further out. It only lands
+	// on bare page, and stays out of the picture's own sand.
+	float far = exp(-pow(away / mix(0.08, 1.05, pow(at.x, 1.2)), 1.5));
+	float thin = haze * top * smoothstep(0.08, 1.0, at.x) * far * (1.0 - 0.8 * smoothstep(0.06, 0.26, tone)) * sweep;
+	if (color == inks[0] && thin > texture2D(noise, (cell + vec2(37.5, 61.5)) / 128.0).r) color = hazeInk;
 	gl_FragColor = vec4(color, 1.0);
 }`;
 
@@ -71,7 +79,7 @@ function compile(gl: WebGLRenderingContext) {
 }
 
 export async function drawSand(canvas: HTMLCanvasElement) {
-	const { light = "", noise = "", inks = "[]", ground = "0", dust = "0", focus = "0.5" } = canvas.dataset;
+	const { light = "", noise = "", inks = "[]", ground = "0", dust = "0", haze = "0", focus = "0.5" } = canvas.dataset;
 	const [lightMap, noiseMap] = await Promise.all([load(light), load(noise)]);
 	const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
 	if (!gl) return;
@@ -79,6 +87,7 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 	const ramp: Ink[] = JSON.parse(inks);
 	const padded = Array.from({ length: 8 }, (_, i) => ramp[Math.min(i, ramp.length - 1)]);
 	const focusX = Number(focus);
+	const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 	let program: WebGLProgram | null = null;
 	const at = (name: string) => program && gl.getUniformLocation(program, name);
 
@@ -107,8 +116,11 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 		gl.uniform1fv(at("stops"), padded.map(([stop], i) => (i < ramp.length ? stop : 2)));
 		gl.uniform3fv(
 			at("inks"),
-			padded.flatMap(([, hex]) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)),
+			padded.flatMap(([, hex]) => rgb(hex)),
 		);
+		const [amount, hazeInk = "#000000"] = haze.split(" ");
+		gl.uniform1f(at("haze"), Number(amount));
+		gl.uniform3fv(at("hazeInk"), rgb(hazeInk));
 	};
 
 	const draw = (reveal: number) => {

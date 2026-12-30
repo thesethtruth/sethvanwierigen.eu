@@ -4,6 +4,8 @@ interface Theme {
 	inks: Ramp;
 	/** How much loose sand lies around it. */
 	dust: number;
+	/** The thin grey layer that reaches further out: amount and colour. */
+	haze: string;
 	/** What the portrait is drawn with, and its tone that equals the page colour. */
 	portrait: Ramp;
 	portraitGround: number;
@@ -28,6 +30,7 @@ const themes: Record<"night" | "light", Theme> = {
 			[1, "#eba561"],
 		],
 		dust: 0.15,
+		haze: "0.3 #2f4046",
 		portrait: [
 			[0, "#0e191d"],
 			[0.03, "#0e191d"],
@@ -48,6 +51,7 @@ const themes: Record<"night" | "light", Theme> = {
 			[1, "#16323a"],
 		],
 		dust: 0.17,
+		haze: "0.3 #b4c2c2",
 		portrait: [
 			[0, "#16323a"],
 			[0.5, "#7d8f90"],
@@ -58,4 +62,4 @@ const themes: Record<"night" | "light", Theme> = {
 	},
 };
 
-export const { inks, dust, portrait, portraitGround } = themes[theme];
+export const { inks, dust, haze, portrait, portraitGround } = themes[theme];
