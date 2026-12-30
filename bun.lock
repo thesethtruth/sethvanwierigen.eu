@@ -8,6 +8,7 @@
         "@astrojs/rss": "^4.0.15",
         "@astrojs/sitemap": "^3.7.0",
         "@astrojs/svelte": "^7.2.5",
+        "@fontsource-variable/josefin-sans": "^6.0.1",
         "@tailwindcss/vite": "^4.1.18",
         "astro": "^5.17.0",
         "sharp": "^0.34.3",
@@ -141,6 +142,8 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.7.5", "", { "dependencies": { "@floating-ui/core": "^1.7.4", "@floating-ui/utils": "^0.2.10" } }, "sha512-N0bD2kIPInNHUHehXhMke1rBGs1dwqvC9O9KYMyyjK7iXt7GAhnro7UlcuYcGdS/yYOlq0MAVgrow8IbWJwyqg=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.10", "", {}, "sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ=="],
+
+    "@fontsource-variable/josefin-sans": ["@fontsource-variable/josefin-sans@6.0.1", "", {}, "sha512-jIsYCYtY6PSHxaxpDXh7Jo6B6PQ0TJadPyLvId9ORkn7GZa6pV0RJEMgbHnj4m1WH+RDtfYskfG+iyhZjTlWcA=="],
 
     "@img/colour": ["@img/colour@1.0.0", "", {}, "sha512-A5P/LfWGFSl6nsckYtjw9da+19jB8hkJ6ACTGcDfEJ0aE+l2n2El7dsVM7UVHZQ9s2lmYMWlrS21YLy2IR1LUw=="],
 

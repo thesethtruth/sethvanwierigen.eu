@@ -1,3 +1,62 @@
 ---
-// Each design variant draws its own sand here.
+// Dunes at the foot of the page, drawn grain by grain. Purely decorative.
 ---
+
+<canvas class="sand" aria-hidden="true"></canvas>
+
+<script>
+	import { hash, paint, ramp, seeded } from "../lib/sand";
+
+	const canvas = document.querySelector<HTMLCanvasElement>(".sand");
+	const colors = ramp([[252, 214, 120], [243, 148, 70], [206, 72, 48], [84, 44, 50], [28, 38, 45]], 24);
+	const night = ["#13242c", "#14222a", "#141f26", "#131b21"];
+
+	if (canvas) {
+		paint(canvas, (ctx, width, height) => {
+			const rand = seeded(hash(location.pathname));
+			night.forEach((fill, layer) => {
+				const phase = rand() * 10;
+				const length = (520 + layer * 190) * (width < 640 ? 0.6 : 1);
+				const rise = height * (0.17 + layer * 0.035);
+				const base = height * (0.3 + layer * 0.2);
+				// Long windward slope, short slip face, like a real dune.
+				const ridge = (x: number) => {
+					const t = x / length + phase;
+					const u = t - Math.floor(t);
+					const crest = 0.72;
+					const shape = u < crest ? (u / crest) ** 1.7 : (0.5 + 0.5 * Math.cos((Math.PI * (u - crest)) / (1 - crest)));
+					const size = 0.65 + 0.35 * Math.sin(Math.floor(t) * 2.4 + layer);
+					// Light fades in up the windward side and falls off just past the crest.
+					const light = u < crest ? 0.25 + 0.75 * Math.min(1, u / 0.45) : 0.25 + 0.75 * Math.max(0, 1 - (u - crest) / 0.07);
+					return { y: base - rise * shape * size - 8 * Math.sin(x / 210 + phase), light };
+				};
+
+				if (layer > 0) {
+					ctx.fillStyle = fill;
+					ctx.beginPath();
+					ctx.moveTo(0, height);
+					for (let x = 0; x <= width; x += 2) ctx.lineTo(x, ridge(x).y);
+					ctx.lineTo(width, height);
+					ctx.fill();
+				}
+
+				const reach = height * (0.13 + layer * 0.05);
+				const grains = width * (22 + layer * 9);
+				for (let n = 0; n < grains; n++) {
+					const x = rand() * width;
+					const { y, light } = ridge(x);
+					if (rand() > 0.45 + 0.55 * light) continue;
+					const depth = -Math.log(1 - rand()) * reach * 0.42 * light;
+					const ripple = Math.sin((depth + x * 0.12) * 0.55 + 2 * Math.sin(x / 60));
+					if (ripple < -0.2 && rand() < 0.55) continue;
+					const step = Math.min(colors.length - 1, Math.floor((depth / reach) * 13 + (3 - layer) * 2.6 + rand() * 4));
+					ctx.fillStyle = colors[step];
+					ctx.globalAlpha = 0.35 + rand() * 0.65;
+					const size = 0.6 + rand() * 0.8;
+					ctx.fillRect(x, y + depth, size, size);
+				}
+				ctx.globalAlpha = 1;
+			});
+		});
+	}
+</script>

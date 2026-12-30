@@ -1,1 +1,230 @@
+/* Variant "dusk": petrol night, Josefin headings, stippled dunes under every page. */
 @import "tailwindcss";
+@import "@fontsource-variable/josefin-sans";
+
+@font-face {
+  font-family: "Atkinson";
+  src: url("/fonts/atkinson-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson";
+  src: url("/fonts/atkinson-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Atkinson", system-ui, sans-serif;
+  --font-display: "Josefin Sans Variable", "Atkinson", sans-serif;
+  --color-ground: #13242c;
+  --color-inset: #0d1b22;
+  --color-line: #2b424b;
+  --color-ink: #d3dcd9;
+  --color-bright: #f5ead2;
+  --color-muted: #9aaeb0;
+  --color-link: #7dd6c7;
+  --color-sun: #f7c65b;
+  --color-ember: #ef8240;
+  --color-rust: #d94a32;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth motion-reduce:scroll-auto;
+  }
+  body {
+    @apply flex min-h-svh flex-col bg-ground font-sans text-lg leading-relaxed text-ink;
+    background-image: url("../assets/grain.png");
+    background-size: 180px;
+  }
+  h1, h2, h3 {
+    @apply font-display text-bright text-balance;
+  }
+  h1 {
+    @apply text-5xl leading-tight font-light;
+  }
+  h2 {
+    @apply text-3xl leading-tight font-light;
+  }
+  h3 {
+    @apply text-xl leading-snug font-medium;
+  }
+  a {
+    @apply text-link underline decoration-link/35 underline-offset-4 transition-colors hover:text-sun hover:decoration-sun;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-sun;
+  }
+  ::selection {
+    @apply bg-ember text-inset;
+  }
+}
+
+@layer components {
+  .site-header {
+    @apply mx-auto flex w-full max-w-3xl flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-6 pt-10 sm:pt-14;
+  }
+  .site-name {
+    @apply font-display text-2xl text-bright no-underline;
+  }
+  .site-nav {
+    @apply flex gap-6;
+  }
+  .site-nav a {
+    @apply border-b-2 border-transparent pb-0.5 text-ink no-underline hover:text-sun;
+  }
+  .site-nav a[aria-current] {
+    @apply text-bright;
+    border-image: linear-gradient(90deg, var(--color-sun), var(--color-ember), var(--color-rust)) 1;
+  }
+  main {
+    @apply mx-auto w-full max-w-3xl flex-1 px-6 pt-16 sm:pt-24;
+  }
+  .prose {
+    @apply max-w-[62ch] space-y-5 text-pretty;
+  }
+  .intro {
+    @apply flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12;
+  }
+  .portrait {
+    @apply relative w-32 shrink-0 sm:mt-2 sm:w-40;
+  }
+  .portrait::before {
+    content: "";
+    @apply absolute inset-0 -translate-x-1.5 -translate-y-1 rounded-full bg-link/70;
+  }
+  .portrait img {
+    @apply relative aspect-square rounded-full object-cover;
+  }
+  .section {
+    @apply mt-20 scroll-mt-8;
+  }
+  .group {
+    @apply mt-10;
+  }
+  .rows {
+    @apply mt-5 space-y-5;
+  }
+  .row {
+    @apply grid gap-x-6 sm:grid-cols-[8.5rem_1fr];
+  }
+  .row-when {
+    @apply text-base leading-[1.8] text-muted tabular-nums;
+  }
+  .row-title {
+    @apply text-bright;
+  }
+  a.row-title {
+    @apply text-link hover:text-sun;
+  }
+  .row-meta {
+    @apply text-base text-muted;
+  }
+  .row-role {
+    @apply mr-1.5;
+  }
+  .affiliations {
+    @apply mt-6 space-y-5;
+  }
+  .contact-form {
+    @apply mt-10 grid max-w-[62ch] gap-6 sm:grid-cols-2;
+  }
+  .field-wide, .form-actions {
+    @apply sm:col-span-2;
+  }
+  .field label {
+    @apply mb-1.5 block text-base text-muted;
+  }
+  .field :is(input, textarea) {
+    @apply block w-full rounded-sm border border-muted/60 bg-inset px-3 py-2.5 text-ink outline-none focus:border-sun;
+  }
+  .form-actions {
+    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
+  }
+  .form-actions button {
+    @apply cursor-pointer rounded-sm px-5 py-2.5 font-bold text-inset transition hover:brightness-110 disabled:opacity-60;
+    background: url("../assets/grain.png") 0 0 / 180px, linear-gradient(90deg, var(--color-sun), var(--color-ember));
+  }
+  .form-status {
+    @apply text-base text-ink;
+  }
+  .details {
+    @apply mt-6 space-y-2;
+  }
+  .details > div {
+    @apply grid grid-cols-[5rem_1fr];
+  }
+  .details dt {
+    @apply text-muted;
+  }
+  .copy {
+    @apply ml-3 cursor-pointer text-base text-muted hover:text-sun;
+  }
+  .post-date {
+    @apply text-base text-muted;
+  }
+  .post-header h1 {
+    @apply mt-3;
+  }
+  .post-description {
+    @apply mt-4 max-w-[52ch] text-xl text-muted;
+  }
+  .post-image {
+    @apply mt-10;
+  }
+  .post-body {
+    @apply mt-12;
+  }
+  .post-body :is(h2, h3) {
+    @apply mt-12;
+  }
+  .post-body blockquote {
+    @apply font-display text-2xl leading-snug font-light text-bright;
+  }
+  .post-body pre {
+    @apply rounded-sm p-5 text-base;
+    background-color: var(--color-inset) !important;
+  }
+  .site-footer {
+    @apply mx-auto mt-24 flex w-full max-w-3xl flex-wrap justify-between gap-x-8 gap-y-2 px-6 text-base text-muted;
+  }
+  .site-footer ul {
+    @apply flex flex-wrap gap-x-5;
+  }
+  .site-footer a {
+    @apply text-muted hover:text-sun;
+  }
+  .sand {
+    @apply mt-6 block h-44 w-full sm:h-52;
+  }
+  [data-page="home"] .sand {
+    @apply h-56 sm:h-72;
+  }
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:bg-ink focus:px-3 focus:py-2 focus:text-ground;
+  }
+  .field-trap {
+    @apply sr-only;
+  }
+  .post-body pre {
+    @apply overflow-x-auto;
+  }
+  .post-body table {
+    @apply w-full border-collapse text-left;
+  }
+  .post-body :is(th, td) {
+    @apply border-b border-line py-2 pr-4;
+  }
+  .post-body ul {
+    @apply list-disc pl-5;
+  }
+  .post-body ol {
+    @apply list-decimal pl-5;
+  }
+  .post-body :not(pre) > code {
+    @apply bg-inset px-1.5 py-0.5 text-[0.9em];
+  }
+}
