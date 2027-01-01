@@ -10,15 +10,20 @@ const FRAGMENT = `
 precision highp float;
 uniform sampler2D light, noise;
 uniform vec2 size, scale, offset, picture;
+uniform float bleed, splash;
 uniform vec4 fade;
-uniform float grain, ground, dust, haze, reveal;
+uniform float grain, ground, dust, haze, glow, reveal;
 uniform float stops[8];
-uniform vec3 inks[8], hazeInk;
+uniform vec3 inks[8], hazeInk, glowInk, splashInk, page;
+
+bool bare(vec3 color) {
+	return distance(color, page) < 0.004;
+}
 
 void main() {
 	vec2 pixel = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
 	vec2 at = pixel / size;
-	vec2 spot = vec2(at.x, (at.y - picture.x) / picture.y);
+	vec2 spot = vec2((at.x - bleed) / (1.0 - 2.0 * bleed), (at.y - picture.x) / picture.y);
 	float tone = texture2D(light, spot * scale + offset).r;
 
 	// Edges sink into the page colour (top, right, bottom, left).
@@ -50,7 +55,31 @@ void main() {
 	// on bare page, and stays out of the picture's own sand.
 	float far = exp(-pow(away / mix(0.08, 1.05, pow(at.x, 1.2)), 1.5));
 	float thin = haze * top * smoothstep(0.08, 1.0, at.x) * far * (1.0 - 0.8 * smoothstep(0.06, 0.26, tone)) * sweep;
-	if (color == inks[0] && thin > texture2D(noise, (cell + vec2(37.5, 61.5)) / 128.0).r) color = hazeInk;
+	if (bare(color) && thin > texture2D(noise, (cell + vec2(37.5, 61.5)) / 128.0).r) color = hazeInk;
+
+	float side = smoothstep(0.3, 0.85, spot.x * 0.8 + spot.y * 0.35); // 1 on the lower right
+
+	// A few grains come loose from the outline, most of them on the lower right. How
+	// much of the picture lies close by decides how many.
+	if (splash > 0.0 && bare(color)) {
+		float close = 0.0;
+		for (int i = 0; i < 32; i++) {
+			float turn = float(i) * 2.39996;
+			vec2 near = spot + vec2(-0.03, 0.02) + 0.13 * sqrt((float(i) + 0.5) / 32.0) * vec2(cos(turn), sin(turn));
+			vec2 inside = step(vec2(0.0), near) * step(near, vec2(1.0));
+			close += inside.x * inside.y * smoothstep(0.02, 0.08, abs(texture2D(light, near * scale + offset).r - ground));
+		}
+		float loose = splash * pow(close / 32.0, 1.3) * mix(0.15, 1.0, side);
+		if (loose > texture2D(noise, (cell + vec2(11.5, 97.5)) / 128.0).r) color = splashInk;
+	}
+
+	// Warm light from the lower right: some grains of the picture take the glow
+	// colour, blended as hard light, so dark ones turn red and light ones gold.
+	// Highlights mostly keep their own colour.
+	float warm = glow * side * (1.0 - 0.75 * smoothstep(0.45, 0.95, tone));
+	if (!bare(color) && warm > texture2D(noise, (cell + vec2(83.5, 22.5)) / 128.0).r) {
+		color = mix(2.0 * color * glowInk, 1.0 - 2.0 * (1.0 - color) * (1.0 - glowInk), step(0.5, glowInk));
+	}
 	gl_FragColor = vec4(color, 1.0);
 }`;
 
@@ -79,7 +108,7 @@ function compile(gl: WebGLRenderingContext) {
 }
 
 export async function drawSand(canvas: HTMLCanvasElement) {
-	const { light = "", noise = "", inks = "[]", ground = "0", dust = "0", haze = "0", focus = "0.5" } = canvas.dataset;
+	const { light = "", noise = "", inks = "[]", ground = "0", dust = "0", haze = "0", glow = "0", splash = "0", focus = "0.5" } = canvas.dataset;
 	const [lightMap, noiseMap] = await Promise.all([load(light), load(noise)]);
 	const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
 	if (!gl) return;
@@ -121,6 +150,14 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 		const [amount, hazeInk = "#000000"] = haze.split(" ");
 		gl.uniform1f(at("haze"), Number(amount));
 		gl.uniform3fv(at("hazeInk"), rgb(hazeInk));
+		const [warmth, glowInk = "#000000"] = glow.split(" ");
+		gl.uniform1f(at("glow"), Number(warmth));
+		gl.uniform3fv(at("glowInk"), rgb(glowInk));
+		const [loose, splashInk = "#000000"] = splash.split(" ");
+		gl.uniform1f(at("splash"), Number(loose));
+		gl.uniform3fv(at("splashInk"), rgb(splashInk));
+		const [, page] = ramp.findLast(([stop]) => stop <= Number(ground)) ?? ramp[0];
+		gl.uniform3fv(at("page"), rgb(page));
 	};
 
 	const draw = (reveal: number) => {
@@ -139,13 +176,16 @@ export async function drawSand(canvas: HTMLCanvasElement) {
 		}
 		// The picture fills the canvas, or stands in it at the height and distance
 		// from the bottom that CSS gives. A narrow box shows part of the width,
-		// placed by focus; a wide one stretches the picture.
+		// placed by focus; a wide one stretches the picture. --bleed keeps a share
+		// of the canvas free on every side, for sand that leaves the picture.
 		const style = getComputedStyle(canvas);
 		const share = (name: string) => (parseFloat(style.getPropertyValue(name)) || 0) / canvas.clientHeight;
-		const tall = share("--picture-height") || 1;
-		gl.uniform2f(at("picture"), 1 - share("--picture-bottom") - tall, tall);
+		const bleed = parseFloat(style.getPropertyValue("--bleed")) || 0;
+		const tall = share("--picture-height") || 1 - 2 * bleed;
+		gl.uniform1f(at("bleed"), bleed);
+		gl.uniform2f(at("picture"), 1 - (share("--picture-bottom") || bleed) - tall, tall);
 		const image = lightMap.width / lightMap.height;
-		const box = width / (height * tall);
+		const box = (width * (1 - 2 * bleed)) / (height * tall);
 		const scale = [Math.min(1, box / image), 1];
 		gl.uniform2f(at("size"), width, height);
 		gl.uniform2f(at("scale"), scale[0], scale[1]);

@@ -7,7 +7,7 @@
             key: "groei",
             label: "Groeipotentieel",
             subtitle:
-                "mogelijkheden tot verlenging, scope vergroting of inzet ander personeel BPR",
+                "mogelijkheden tot verlenging, scopevergroting of inzet ander personeel BPR",
         },
         {
             key: "strategisch",
@@ -174,7 +174,7 @@
 <div class="max-w-6xl mx-auto px-6 pt-36 pb-20">
     <h1 class="text-5xl mb-4">Kansenmatrix BPR</h1>
     <p class="text-slate-300 text-lg mb-16 max-w-2xl leading-relaxed">
-        Multi-criteria analyse voor het prioriteren van kansen. Scores lopen van
+        Multicriteria-analyse voor het prioriteren van kansen. Scores lopen van
         -2 (zeer negatief) tot +2 (zeer positief). Gewichten bepalen het
         relatieve belang per criterium.
     </p>

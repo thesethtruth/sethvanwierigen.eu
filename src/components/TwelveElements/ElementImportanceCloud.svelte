@@ -196,8 +196,8 @@
         </div>
     </div>
     <p class="text-slate-400 text-sm mb-6">
-        Grootte geeft relatieve belangrijkheid op basis van de berekende focus
-        score. Alle woorden blijven horizontaal.
+        Grootte geeft relatieve belangrijkheid op basis van de berekende
+        focusscore. Alle woorden blijven horizontaal.
     </p>
 
     <div

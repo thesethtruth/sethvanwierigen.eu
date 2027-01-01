@@ -200,7 +200,7 @@
                 ? ADVANCED_FIELDS.map((field) => field.label)
                 : ["Inschatting"];
 
-        return ["#", "Element", "Focus score", ...metricHeaders, "Notities"];
+        return ["#", "Element", "Focusscore", ...metricHeaders, "Notities"];
     }
 
     function buildResultsTableRows(): string[][] {
@@ -281,7 +281,7 @@
             copyStatus = "Tabel gekopieerd. Plak direct in Word.";
         } catch (error) {
             console.error("Failed to copy Word table:", error);
-            copyStatus = "Kopieren mislukt in deze browser.";
+            copyStatus = "Kopiëren mislukt in deze browser.";
         }
     }
 
@@ -578,7 +578,7 @@
                         >
                         <th
                             class="text-right p-2 text-teal-300/80 font-bold border-b border-teal-500/30 whitespace-nowrap"
-                            >Focus score</th
+                            >Focusscore</th
                         >
                         {#if mode === "advanced"}
                             {#each ADVANCED_FIELDS as field}

@@ -29,8 +29,15 @@ export const businessDetails = [
 export const projectGroups: ProjectGroup[] = [
 	{
 		id: "transformation",
-		title: "Digital & AI transformation",
+		title: "Digital & AI",
 		projects: [
+			{
+				period: "2026",
+				title: "AI transformation Your.Cloud portfolio",
+				role: "Interim Chief AI officer",
+				company: "Self-employed",
+				client: "Texterous"
+			},
 			{
 				period: "2025–2026",
 				title: "AI Development team",
@@ -39,16 +46,9 @@ export const projectGroups: ProjectGroup[] = [
 			},
 			{
 				period: "2024–2026",
-				title: "Company-wide AI adoption programme",
-				role: "Founder and programme lead",
+				title: "Company-wide AI transformation programme",
+				role: "Programme lead",
 				company: "Witteveen+Bos",
-			},
-			{
-				period: "2021–2023",
-				title: "HOLON, a simulator for local energy systems",
-				role: "Architect and developer",
-				company: "Witteveen+Bos",
-				links: [{ label: "Code", href: "https://github.com/Zenmo/Holon-webapp" }],
 			},
 			{
 				period: "2018–2021",
@@ -62,6 +62,13 @@ export const projectGroups: ProjectGroup[] = [
 		id: "energy",
 		title: "Energy consulting",
 		projects: [
+			{
+				period: "2026-current",
+				title: "Accelerating quantitative policy impact assessment",
+				role: "Product owner",
+				company: "Self-employed",
+				client: "Netbeheer Nederland",
+			},
 			{
 				period: "2025",
 				title: "Prioritising energy infrastructure (pMIEK)",
@@ -91,19 +98,6 @@ export const projectGroups: ProjectGroup[] = [
 				],
 			},
 			{
-				period: "2023",
-				title: "Comparison of national energy system studies",
-				role: "Analyst",
-				company: "Witteveen+Bos",
-				client: "the National Program Energy",
-				links: [
-					{
-						label: "Report",
-						href: "https://www.rijksoverheid.nl/documenten/rapporten/2023/07/03/bijlage-7-ii-vergelijkende-analyse-systeemstudies-scenario-analyses-quintel-witteveen-bos",
-					},
-				],
-			},
-			{
 				period: "2022",
 				title: "Scenario study on nuclear energy",
 				role: "Lead modeller",
@@ -121,12 +115,6 @@ export const projectGroups: ProjectGroup[] = [
 ];
 
 export const affiliations = [
-	{
-		role: "Sector Lead Energy System",
-		organization: "Klimaat en Energie Koepel (KEK)",
-		href: "https://klimaatenergiekoepel.nl/",
-		description: "A network of 1000+ young professionals in energy and climate.",
-	},
 	{
 		role: "Guest lecturer",
 		organization: "University of Twente",

@@ -9,6 +9,10 @@ interface Theme {
 	/** What the portrait is drawn with, and its tone that equals the page colour. */
 	portrait: Ramp;
 	portraitGround: number;
+	/** Accent grains on the portrait: amount and colour. */
+	portraitGlow: string;
+	/** Loose grains around the portrait: amount and colour. */
+	portraitSplash: string;
 }
 
 /**
@@ -39,6 +43,8 @@ const themes: Record<"night" | "light", Theme> = {
 			[1, "#e9eeec"],
 		],
 		portraitGround: 0,
+		portraitGlow: "0.85 #d9683a",
+		portraitSplash: "0.16 #42525a",
 	},
 	light: {
 		inks: [
@@ -59,7 +65,9 @@ const themes: Record<"night" | "light", Theme> = {
 			[1, "#e9eeec"],
 		],
 		portraitGround: 1,
+		portraitGlow: "0.85 #a83a22",
+		portraitSplash: "0.16 #7d8f90",
 	},
 };
 
-export const { inks, dust, haze, portrait, portraitGround } = themes[theme];
+export const { inks, dust, haze, portrait, portraitGround, portraitGlow, portraitSplash } = themes[theme];

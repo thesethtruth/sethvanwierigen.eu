@@ -5,39 +5,66 @@ import ProjectList from "../components/ProjectList.astro";
 import Sand from "../components/Sand.astro";
 import { affiliations } from "../data/profile";
 import Base from "../layouts/Base.astro";
-import { portrait, portraitGround, theme } from "../lib/theme";
+import {
+	portrait,
+	portraitGlow,
+	portraitGround,
+	portraitSplash,
+	theme,
+} from "../lib/theme";
 
 const face = theme === "light" ? faceLight : faceNight;
 ---
 
-<Base page="about" title="About" description="Developer and product owner who starts digital and AI programmes, and energy modeller. Projects, roles and affiliations.">
+<Base
+	page="about"
+	title="About"
+	description="Developer and product owner who starts digital and AI programmes, and energy modeller. Projects, roles and affiliations."
+>
 	<div class="about-top">
 		<div class="prose">
 			<h1>About</h1>
+			<Sand
+				light={face}
+				inks={portrait}
+				ground={portraitGround}
+				glow={portraitGlow}
+				splash={portraitSplash}
+				class="portrait"
+				label="Portrait of Seth van Wieringen"
+			/>
 			<p>
-				I'm an all-round developer and product owner, and I get new teams and
-				programmes off the ground. So far that has meant starting an AI
-				programme, leading the development team that came out of it, and
-				building software along the way.
+				I'm most at home in the early stages of ambitious projects, when
+				what to build, how to build it and who to build it with are
+				still open questions. My work spans digital product development,
+				AI and energy system modelling.
 			</p>
 			<p>
-				My other field is energy. I build optimisation models that help decide
-				what to invest in while costs, policy and technology are still
-				changing. Ministries and provinces have used that work for studies on
-				nuclear energy, the 2035 electricity system and regional
-				infrastructure.
+				I've worked as a product owner, project lead, team lead and
+				developer, often in several of these roles at once. I get
+				initiatives off the ground and keep them moving, whether that
+				means writing a board proposal, designing the architecture,
+				building a proof of concept or assembling the right team and
+				creating the conditions for it to succeed.
 			</p>
 			<p>
-				I like open source, shared data and models that people can question.
-				Outside work I ride bikes, cook, bake sourdough, and I'm a dad and
-				husband.
+				I specialised in energy system modelling, and it's where my
+				moral ambition lies. I'm fascinated by the inherent complexity
+				of the energy transition and how we make decisions under
+				uncertainty. I combine my experience in engineering, software
+				development and consulting to build models and tools that help
+				energy planners and policymakers make better-informed decisions.
+			</p>
+			<p>
+				I like open source, shared data and models that people can
+				question. I'm a dad and husband. Outside of work, I enjoy riding
+				bikes, cooking and baking sourdough.
 			</p>
 			<p>
 				I work independently. If you have something in mind,
 				<a href="/contact/">get in touch</a>.
 			</p>
 		</div>
-		<Sand light={face} inks={portrait} ground={portraitGround} class="portrait" label="Portrait of Seth van Wieringen" />
 	</div>
 
 	<ProjectList />
@@ -47,10 +74,14 @@ const face = theme === "light" ? faceLight : faceNight;
 		<ul class="affiliations">
 			{affiliations.map((item) => (
 				<li>
-					<p class="row-title">{item.role}, <a href={item.href}>{item.organization}</a></p>
+					<p class="row-title">
+						{item.role}, <a href={item.href}>{item.organization}</a>
+					</p>
 					<p class="row-meta">
 						<span>{item.description}</span>
-						{item.extra && <a href={item.extra.href}>{item.extra.label}</a>}
+						{item.extra && (
+							<a href={item.extra.href}>{item.extra.label}</a>
+						)}
 					</p>
 				</li>
 			))}

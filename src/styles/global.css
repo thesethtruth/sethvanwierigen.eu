@@ -90,7 +90,7 @@
     @apply text-bright;
   }
   main {
-    @apply flex-1 pt-20 pb-[calc(var(--tree)+2rem)] lg:pt-[max(6rem,14svh)] lg:pb-[calc(var(--tree)-0.75rem)];
+    @apply flex-1 overflow-x-clip pt-20 pb-[calc(var(--tree)+2rem)] lg:pt-[max(6rem,14svh)] lg:pb-[calc(var(--tree)-0.75rem)];
   }
 
   /* The tree closes every page, with the footer line in the space under its
@@ -119,10 +119,19 @@
     @apply max-w-(--measure) space-y-4;
   }
   .about-top {
-    @apply grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,var(--measure))_minmax(0,1fr)];
+    @apply relative;
   }
+  /* Beside the first paragraph, or in a column of its own where that fits. */
   .portrait {
-    @apply aspect-[1.005] w-full max-w-96 justify-self-end max-lg:order-first max-lg:-ml-6 max-lg:max-w-60 max-lg:justify-self-start;
+    /* The canvas is larger than the picture, so that sand can leave it; the
+       margins take that extra room back. */
+    --bleed: 0.12;
+    --picture: min(44%, 16rem);
+    --room: calc(var(--picture) * var(--bleed) / (1 - 2 * var(--bleed)));
+    margin: calc(-1rem - var(--room)) calc(-1rem - var(--room)) calc(-0.5rem - var(--room)) calc(0.75rem - var(--room));
+    width: calc(var(--picture) + 2 * var(--room));
+    @apply float-right aspect-[1.005] max-w-none;
+    @apply xl:absolute xl:top-0 xl:right-0 xl:m-[calc(-1*var(--room))] xl:[--picture:min(100%-var(--measure)-4rem,24rem)];
   }
   .section {
     @apply mt-20 scroll-mt-10;
